@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Personal Grocery Shopper</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-medium: #141b2d;
+            --bg-light: #1e2740;
+            --accent-teal: #26d0ce;
+            --accent-amber: #f59e0b;
+            --accent-purple: #a78bfa;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: rgba(248, 250, 252, 0.1);
+        }
+
+        body {
+            font-family: 'Work Sans', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            background: linear-gradient(165deg, var(--bg-dark) 0%, var(--bg-medium) 50%, var(--bg-dark) 100%);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(38, 208, 206, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(167, 139, 250, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.04) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .platform-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(38, 208, 206, 0.1);
+            border: 1px solid rgba(38, 208, 206, 0.3);
+            border-radius: 100px;
+            font-size: 0.9rem;
+            color: var(--accent-teal);
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .cta {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, var(--accent-teal) 0%, #1ea7a5 100%);
+            color: var(--bg-dark);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 8px 30px rgba(38, 208, 206, 0.3);
+        }
+
+        .cta:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(38, 208, 206, 0.4);
+        }
+
+        .section {
+            padding: 8rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+
+        .section-intro {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 5rem;
+            line-height: 1.7;
+        }
+
+        /* Comparison Cards */
+        .comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .comparison-card {
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .comparison-before {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(239, 68, 68, 0.02) 100%);
+        }
+
+        .comparison-before::before {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+
+        .comparison-after {
+            background: linear-gradient(135deg, rgba(38, 208, 206, 0.08) 0%, rgba(38, 208, 206, 0.02) 100%);
+        }
+
+        .comparison-after::before {
+            background: linear-gradient(90deg, var(--accent-teal), #1ea7a5);
+        }
+
+        .comparison-label {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .comparison-before .comparison-label {
+            color: #ef4444;
+        }
+
+        .comparison-after .comparison-label {
+            color: var(--accent-teal);
+        }
+
+        .comparison-list {
+            list-style: none;
+            line-height: 2.2;
+        }
+
+        .comparison-list li {
+            padding-left: 2rem;
+            position: relative;
+            font-size: 1.05rem;
+        }
+
+        .comparison-list li::before {
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        .comparison-before .comparison-list li::before {
+            content: '×';
+            color: #ef4444;
+        }
+
+        .comparison-after .comparison-list li::before {
+            content: '✓';
+            color: var(--accent-teal);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 3rem 0;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--accent-teal), var(--accent-purple));
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: linear-gradient(135deg, var(--bg-medium) 0%, var(--bg-light) 100%);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            border-color: rgba(38, 208, 206, 0.3);
+        }
+
+        .timeline-number {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--accent-teal) 0%, #1ea7a5 100%);
+            color: var(--bg-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: 0 8px 25px rgba(38, 208, 206, 0.4);
+        }
+
+        .timeline-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-text {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Feature Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, var(--bg-medium) 0%, var(--bg-light) 100%);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-purple), var(--accent-amber));
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: translateX(0);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(38, 208, 206, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .feature-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            background: rgba(38, 208, 206, 0.1);
+            border: 1px solid rgba(38, 208, 206, 0.3);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 1rem;
+            color: var(--accent-teal);
+        }
+
+        /* Highlight Box */
+        .highlight-box {
+            background: linear-gradient(135deg, var(--bg-medium) 0%, var(--bg-light) 100%);
+            border: 2px solid var(--accent-teal);
+            padding: 4rem 3rem;
+            border-radius: 24px;
+            margin: 6rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .highlight-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(38, 208, 206, 0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .highlight-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .highlight-text {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Chat Mockup */
+        .chat-container {
+            background: var(--bg-medium);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 3rem auto;
+            max-width: 600px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-header {
+            background: var(--bg-light);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-teal) 0%, #1ea7a5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .chat-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .chat-body {
+            padding: 1.5rem;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .message {
+            max-width: 85%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .message.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message-agent {
+            align-self: flex-start;
+        }
+
+        .message-user {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 1rem 1.3rem;
+            border-radius: 16px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .message-agent .message-bubble {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+        }
+
+        .message-user .message-bubble {
+            background: linear-gradient(135deg, var(--accent-teal) 0%, #1ea7a5 100%);
+            color: var(--bg-dark);
+        }
+
+        .bot-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-teal);
+            margin-bottom: 0.3rem;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+            opacity: 0.6;
+        }
+
+        .inline-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .inline-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent-teal);
+            color: var(--bg-dark);
+        }
+
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .inline-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .divider {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: var(--bg-medium);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-text {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-note {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item {
+                flex-direction: column !important;
+                padding-left: 60px;
+            }
+
+            .timeline-number {
+                left: 20px;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="hero-content">
+            <div class="platform-badge">
+                <span>🤖</span>
+                <span>Powered by Telegram</span>
+            </div>
+            <h1>Your Personal Grocery Shopper</h1>
+            <p class="subtitle">An AI assistant that learns your preferences, plans meals with you, and handles grocery shopping—all through natural conversation in Telegram.</p>
+            <a href="#how-it-works" class="cta">See How It Works</a>
+        </div>
+    </div>
+
+    <section class="section" id="problem">
+        <h2 class="section-title">The Problem We're Solving</h2>
+        <div class="comparison">
+            <div class="comparison-card comparison-before">
+                <div class="comparison-label">Life Now</div>
+                <ul class="comparison-list">
+                    <li>Spending hours in grocery stores every week</li>
+                    <li>Tedious online ordering with repetitive approvals</li>
+                    <li>Buying the same yogurt but approving it every time</li>
+                    <li>Forgetting staples until you've already run out</li>
+                    <li>Meal planning feels like homework</li>
+                </ul>
+            </div>
+            <div class="comparison-card comparison-after">
+                <div class="comparison-label">Life With Your Shopper</div>
+                <ul class="comparison-list">
+                    <li>5 minutes of attention per week maximum</li>
+                    <li>Agent handles all the boring, repetitive parts</li>
+                    <li>Remembers preferences automatically forever</li>
+                    <li>Proactively alerts when staples are running low</li>
+                    <li>Meal suggestions that actually sound appealing</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-intro">Your shopper lives in a Telegram group chat with both of you. It learns your preferences, helps with meal planning, and executes orders—all through natural conversation.</p>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-number">1</div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Learns Your Preferences</h3>
+                    <p class="timeline-text">The agent builds a memory of what you love, what you've tried and didn't enjoy, and what your household staples are. Products move through states: unknown → trial → approved → staple. It tracks individual preferences when you and your girlfriend like different things.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-number">2</div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Proactive Timing</h3>
+                    <p class="timeline-text">Every Tuesday at 7pm: "Want to plan meals for the week?" Every Thursday at 9am: checks if you need a top-up order. Alerts when staples are 3+ weeks old. Post-delivery feedback on Sunday mornings. All timing adapts to your patterns.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-number">3</div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Smart Shopping Lists</h3>
+                    <p class="timeline-text">Automatically routes items to the best store (Tesco, Ocado, farmers market). Only asks for approval on genuinely new items or substitutions—90%+ auto-approved based on learned preferences. Handles delivery slot selection and budget variance warnings.</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-number">4</div>
+                <div class="timeline-content">
+                    <h3 class="timeline-title">Executes & Adapts</h3>
+                    <p class="timeline-text">Places orders online through browser automation (using your own login sessions). Creates organized in-store pickup lists by section. Generates offline lists for farmers market. Learns from what you actually cook vs. what you plan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="conversations">
+        <h2 class="section-title">What Conversations Look Like</h2>
+        
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar">🛒</div>
+                <div class="chat-info">
+                    <div class="chat-title">Grocery Shopper</div>
+                    <div class="chat-status">You, Your girlfriend · Telegram</div>
+                </div>
+            </div>
+            
+            <div class="chat-body">
+                <div class="divider">Tuesday 7:00 PM</div>
+                
+                <div class="message message-agent">
+                    <div class="message-bubble">
+                        <div class="bot-name">Grocery Shopper</div>
+                        It's Tuesday — want to plan meals for the week? I can look at what you might have left over and suggest some ideas.
+                        <div class="inline-buttons">
+                            <button class="inline-btn btn-primary">Yes, let's plan</button>
+                            <button class="inline-btn btn-secondary">Just essentials</button>
+                        </div>
+                        <div class="message-time">19:00</div>
+                    </div>
+                </div>
+
+                <div class="message message-user">
+                    <div class="message-bubble">
+                        We have half a butternut squash and some kale that needs using up
+                        <div class="message-time">19:02</div>
+                    </div>
+                </div>
+
+                <div class="message message-agent">
+                    <div class="message-bubble">
+                        <div class="bot-name">Grocery Shopper</div>
+                        Got it. Are you eating out any nights this week?
+                        <div class="message-time">19:02</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar">🛒</div>
+                <div class="chat-info">
+                    <div class="chat-title">Grocery Shopper</div>
+                    <div class="chat-status">You, Your girlfriend · Telegram</div>
+                </div>
+            </div>
+            
+            <div class="chat-body">
+                <div class="divider">Thursday 6:00 PM</div>
+
+                <div class="message message-agent">
+                    <div class="message-bubble">
+                        <div class="bot-name">Grocery Shopper</div>
+                        Shopping list ready. Here's what needs your input:<br><br>
+                        <strong>New items (2):</strong><br>
+                        • Pomegranate molasses (£4.50) — never tried before<br>
+                        • Oyster sauce brand swap — your usual is out<br><br>
+                        <strong>Auto-approved (48 items, £84.30):</strong><br>
+                        ✓ All your usual staples and meal ingredients<br><br>
+                        <strong>Delivery:</strong> Thursday 6-7pm or show 3 options?<br>
+                        <strong>Total:</strong> £91.90 (within your typical range)
+                        <div class="inline-buttons">
+                            <button class="inline-btn btn-primary">✓ Approve all</button>
+                            <button class="inline-btn btn-secondary">Edit</button>
+                        </div>
+                        <div class="message-time">18:00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <h2 class="section-title">Key Features</h2>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+                <h3 class="feature-title">Memory That Evolves</h3>
+                <p class="feature-description">Tracks products through states: unknown → trial → approved → staple. Never asks about the same yogurt twice. Learns individual preferences when you and your girlfriend disagree.</p>
+                <span class="feature-tag">Product State Machine</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3 class="feature-title">Proactive Timing</h3>
+                <p class="feature-description">Tuesday 7pm meal planning prompts. Thursday 9am top-up checks. Alerts when coffee beans hit 3 weeks. Sunday morning delivery feedback. All timing adapts to your patterns.</p>
+                <span class="feature-tag">Smart Scheduling</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🏪</div>
+                <h3 class="feature-title">Multi-Store Shopping</h3>
+                <p class="feature-description">Browser automation for Tesco and Ocado using your own login sessions. Generates organized in-store pickup lists by section. Creates offline lists for farmers market and butcher.</p>
+                <span class="feature-tag">Unified Automation</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">✅</div>
+                <h3 class="feature-title">Smart Approvals</h3>
+                <p class="feature-description">Auto-approves 90%+ of items based on learned preferences. Only asks about genuinely new products, substitutions, or unusual changes. One-time approval, then automatic forever.</p>
+                <span class="feature-tag">Minimal Friction</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">Budget Awareness</h3>
+                <p class="feature-description">Threshold-based warnings: 10% over = FYI, 25% = confirm before placing, 50% = detailed review. Explains what caused variance and offers cost-cutting suggestions when needed.</p>
+                <span class="feature-tag">Financial Intelligence</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🚚</div>
+                <h3 class="feature-title">Delivery Flexibility</h3>
+                <p class="feature-description">Defaults to nearest available slot. Can show 3 options when you want choices. Handles specific requests like "deliver on Saturday." Aware of calendar conflicts and travel.</p>
+                <span class="feature-tag">Dynamic Scheduling</span>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3 class="feature-title">Handles Disagreements</h3>
+                <p class="feature-description">Tracks individual preferences separately. When you like crunchy almond butter and she likes smooth, it offers solutions: get both, alternate weekly, or establish a compromise pattern.</p>
+                <span class="feature-tag">Multi-User Memory</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3 class="feature-title">Order-Pattern Tracking</h3>
+                <p class="feature-description">Learns consumption patterns from order history. If you order milk weekly for 8 weeks then skip 2, it alerts: "It's been 3 weeks since milk—need it this time?" No photo scanning required.</p>
+                <span class="feature-tag">Predictive Intelligence</span>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h3 class="feature-title">Adapts to Reality</h3>
+                <p class="feature-description">Learns from what you actually cook vs. what you plan. If you plan 5 elaborate meals but cook 3 simple ones, it adjusts future suggestions. No nagging about unused ingredients.</p>
+                <span class="feature-tag">Reality Gap Learning</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="highlight-box">
+        <h3 class="highlight-title">The Goal</h3>
+        <p class="highlight-text">Shopping should take less than 5 minutes of your attention per week. You should never wonder "why did we buy this?" when unpacking. Meal suggestions should actually sound appealing, not generic. And the agent should get smarter with every interaction.</p>
+    </div>
+
+    <section class="section" id="success">
+        <h2 class="section-title">What Success Looks Like</h2>
+        <p class="section-intro">You'll know this is working when...</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⏱️</div>
+                <h3 class="feature-title">Minimal Time</h3>
+                <p class="feature-description">Shopping requires less than 5 minutes of your active attention each week—most weeks just "yes, approve" and you're done.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3 class="feature-title">No Surprises</h3>
+                <p class="feature-description">You rarely think "why did we buy this?" when unpacking groceries. Everything makes sense based on your actual preferences.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3 class="feature-title">Good Suggestions</h3>
+                <p class="feature-description">Recipe recommendations actually sound appealing. The agent knows your weeknight time limits, weekend flexibility, and ingredient adventure tolerance.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3 class="feature-title">Auto-Pilot Mode</h3>
+                <p class="feature-description">The agent handles 90%+ of approvals automatically. You only see new items, substitutions, and unusual changes that genuinely need your input.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3 class="feature-title">Natural Conversation</h3>
+                <p class="feature-description">Chatting with it about food feels natural, like texting a helpful friend who knows your habits—not like filling out forms or completing tasks.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🤝</div>
+                <h3 class="feature-title">Shared Tool</h3>
+                <p class="feature-description">Both of you use it independently in the group chat without needing translation. It remembers individual preferences and handles disagreements gracefully.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p class="footer-text">What do you think? Any features you'd want added or changed?</p>
+        <p class="footer-note">This is a proposal for a personal project—built just for us, running locally on your machine.</p>
+    </footer>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Smooth scroll for CTA
+        document.querySelector('.cta').addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = document.querySelector(e.target.getAttribute('href'));
+            target.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Animate chat messages on scroll
+        const chatObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const messages = entry.target.querySelectorAll('.message');
+                    messages.forEach((msg, index) => {
+                        setTimeout(() => {
+                            msg.classList.add('animate-in');
+                        }, index * 200); // 200ms delay between each message
+                    });
+                    // Unobserve after animating to prevent re-animation
+                    chatObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.chat-container').forEach(chat => {
+            chatObserver.observe(chat);
+        });
+    </script>
+</body>
+</html>
