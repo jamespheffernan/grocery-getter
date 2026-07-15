@@ -32,8 +32,8 @@ The Telegram bot is now fully integrated with Ocado shopping automation! You can
 ### 1. Start the Bot
 
 ```bash
-cd "grocery-getter"
-./venv/bin/python3 src/main.py
+cd grocery-getter
+./venv/bin/python src/main.py
 ```
 
 The bot will start polling for messages.

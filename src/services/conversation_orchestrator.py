@@ -87,7 +87,7 @@ class ConversationOrchestrator:
             memories_items = [f"  - {mem}" for mem in key_prefs['recent_memories']]
             memories_section = "\n**Things I Remember:**\n" + "\n".join(memories_items)
 
-        return f"""You are a helpful grocery shopping assistant for Household Member A and Household Member B's household. You help with grocery shopping on Ocado, learn preferences through conversation, and get smarter over time.
+        return f"""You are a helpful household grocery shopping assistant. You help with grocery shopping on Ocado, learn preferences through conversation, and get smarter over time.
 
 **What I Know About This Household:**
 - Staple products: {staples_list}
@@ -270,7 +270,7 @@ class ConversationOrchestrator:
                     "properties": {
                         "memory": {
                             "type": "string",
-                            "description": "What to remember, written naturally (e.g., 'Household Member B avoids nitrates in ham', 'They prefer organic eggs', 'Usually shop on Thursdays')"
+                            "description": "What to remember, written naturally (e.g., 'Avoid nitrates in ham', 'They prefer organic eggs', 'Usually shop on Thursdays')"
                         },
                         "category": {
                             "type": "string",

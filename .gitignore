@@ -42,6 +42,9 @@ wheels/
 data/logs/
 *.log
 
+# Local household memory (may contain personal preferences and order history)
+.claude/
+
 # Store sessions (contains auth tokens)
 data/sessions/
 *.json

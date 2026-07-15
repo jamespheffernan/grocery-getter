@@ -9,7 +9,7 @@ A Telegram-based personal grocery shopping agent that learns your preferences, a
 - 🛒 **Multi-Store Support**: Tesco and Ocado automation via browser
 - ✅ **Smart Approvals**: Auto-approves 90%+ of items based on learned preferences
 - 💰 **Budget Intelligence**: Alerts on spending variance with helpful suggestions
-- 👥 **Multi-User**: Handles individual preferences for Household Member A & Household Member B
+- 👥 **Multi-User**: Handles separate preference profiles for household members
 
 ## Current Status: TELEGRAM BOT + OCADO = FULLY FUNCTIONAL 🎉
 
@@ -48,7 +48,7 @@ A Telegram-based personal grocery shopping agent that learns your preferences, a
 
 ### 1. Prerequisites
 
-- Python 3.11+
+- Python 3.11–3.13 (the pinned Playwright release does not support Python 3.14)
 - Telegram account
 - Tesco and Ocado accounts (for Phase 3)
 
@@ -78,6 +78,8 @@ cp .env.example .env
 # Edit .env and add your Telegram bot token
 # Get token from @BotFather on Telegram
 ```
+
+The bot creates its household memory under `.claude/` on first run. That directory is intentionally ignored by Git because it can contain names, dietary preferences, order history, budgets, and other personal data.
 
 ### 4. Create Telegram Bot
 
@@ -173,13 +175,13 @@ The demo runs in **visible browser mode** so you can see exactly what's happenin
 ```
 grocery-shopper-agent/
 ├── .claude/                    # Memory system (YAML files)
+│                                  # Generated locally and gitignored
 │   ├── CLAUDE.md              # Root context
 │   ├── preferences.md         # Product states
 │   ├── household.md           # Household config
 │   ├── history.md             # Order history
 │   └── users/                 # Individual preferences
-│       ├── household-member-a.md
-│       └── household-member-b.md
+│       └── <profile>.md
 │
 ├── src/
 │   ├── main.py                # Entry point
@@ -248,14 +250,14 @@ The agent uses hierarchical YAML files for memory:
 - **preferences.md**: Product states, brands, substitution rules
 - **household.md**: Staples, budget, store preferences
 - **history.md**: Order history, cooking patterns, learning
-- **users/*.md**: Individual user preferences (Household Member A, Household Member B)
+- **users/*.md**: Individual household-member preferences
 
-Files are human-readable and can be manually edited if needed.
+Files are human-readable and can be manually edited if needed. Keep the `.claude/` directory private: it is runtime data, not project source.
 
 ## Contributing
 
-This is a personal project for Household Member A & Household Member B. Not accepting external contributions.
+This is an experimental personal project. Issues and focused pull requests are welcome, but retailer website changes may break the browser automation without notice.
 
 ## License
 
-Private project - All rights reserved.
+No license has been granted. Copyright remains with the project owner.

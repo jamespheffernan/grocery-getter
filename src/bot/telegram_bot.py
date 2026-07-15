@@ -52,7 +52,7 @@ I'll help you:
 • 💰 Monitor spending
 • 🧠 Remember your preferences
 
-**Current users**: Household Member A & Household Member B
+**Profiles**: Household members can keep separate preferences
 
 Type /help to see what I can do, or just start talking!
 """
@@ -552,7 +552,7 @@ Use `/shop` to start a regular shopping session, or check back later!"""
 
     def _identify_user(self, telegram_id: int, username: str) -> str:
         """
-        Identify which user (Household Member A or Household Member B) is sending the message.
+        Identify which household profile is sending the message.
 
         For now, returns None. In future, will match Telegram ID to user profiles.
         """

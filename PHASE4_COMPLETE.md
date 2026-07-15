@@ -394,7 +394,7 @@ System uses configured budget when confidence is low.
 **Phase 5: Advanced Budget Features**
 - Per-category budgets ("£20/week on snacks")
 - Seasonal patterns ("December +30% expected")
-- Multi-person allocation ("Household Member A vs Household Member B spending")
+- Multi-person allocation ("spending by household profile")
 - Savings goals ("Save £50 this month")
 - Price tracking ("Eggs up 15% vs last month")
 

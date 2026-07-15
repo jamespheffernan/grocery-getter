@@ -26,7 +26,7 @@ class Product(BaseModel):
     purchase_count: int = 0
 
     # Natural language notes - Claude writes freely here
-    # e.g., "Household Member B prefers this without nitrates", "Good for weeknight dinners"
+    # e.g., "Prefer this without nitrates", "Good for weeknight dinners"
     notes: Optional[str] = None
 
     # Substitutes Claude has learned are acceptable
@@ -59,7 +59,7 @@ class Order(BaseModel):
 class User(BaseModel):
     """User model."""
 
-    user_id: str  # "household-member-a" or "household-member-b"
+    user_id: str  # Local profile identifier
     telegram_id: Optional[int] = None
     telegram_username: Optional[str] = None
     dietary: List[str] = Field(default_factory=list)
@@ -93,7 +93,7 @@ class Memory(BaseModel):
     Categories help organize but Claude writes freely.
     """
 
-    content: str  # The actual memory, e.g., "Household Member B avoids nitrates in ham"
+    content: str  # The actual memory, e.g., "Avoid nitrates in ham"
     category: Literal["dietary", "preference", "shopping", "cooking", "general"] = "general"
     created_at: datetime = Field(default_factory=datetime.now)
     source: Optional[str] = None  # How Claude learned this, e.g., "conversation on 2026-01-09"

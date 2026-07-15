@@ -514,7 +514,7 @@ class ShoppingIntelligence:
         Link a Telegram user to a memory user profile.
 
         Args:
-            user_id: Memory user ID ('household-member-a' or 'household-member-b')
+            user_id: Local memory profile ID
             telegram_id: Telegram user ID
             telegram_username: Optional Telegram username
         """
